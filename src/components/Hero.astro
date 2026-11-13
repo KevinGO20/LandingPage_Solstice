@@ -15,13 +15,15 @@ import { Icon } from "astro-icon/components";
         En Solstice creemos que el verdadero lujo no está en el destino, sino en
         lo que vives en el camino. Explora, conecta, siente.
       </p>
-      <a href="#" class="btn-1"
-        >Comienza tu aventura <Icon
-          class="iconify"
-          name="ant-design:arrow-right-outlined"
-        /></a
-      >
-      <a href="#" class="btn-2">Ver destino</a>
+      <div class="botones">
+        <a href="#" class="btn-1"
+          >Comienza tu aventura <Icon
+            class="iconify"
+            name="ant-design:arrow-right-outlined"
+          /></a
+        >
+        <a href="#" class="btn-2">Ver destino</a>
+      </div>
     </div>
     <Image alt="Atardecer" src={Atardecer} class="banner" priority />
   </div>
@@ -57,6 +59,7 @@ import { Icon } from "astro-icon/components";
     width: 100%;
     height: 100%;
     object-fit: cover;
+    position: relative;
   }
   .banner-text {
     width: 100%;
@@ -92,7 +95,9 @@ import { Icon } from "astro-icon/components";
     display: flex;
     align-items: center;
     gap: 5px;
+    margin-bottom: 20px;
   }
+ 
   .btn-1 .iconify {
     transform: translateY(1);
     width: 20px;
@@ -114,5 +119,26 @@ import { Icon } from "astro-icon/components";
   }
   .btn-2:hover {
     border-color: white;
+  }
+
+  @media (min-width: 768px) {
+    .banner-text {
+      width: 50%;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: normal;
+      margin: 0px;
+    }
+    .text-2 {
+      margin: 0px;
+      padding: 0px;
+    }
+    .botones {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+    }
   }
 </style>

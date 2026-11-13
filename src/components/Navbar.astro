@@ -19,7 +19,7 @@ import { Icon } from "astro-icon/components";
     <li><a href="#">Explora</a></li>
     <li><a href="#">Nosotros</a></li>
     <li><a href="#">Contacto</a></li>
-    <li><a href="#">Reservar</a></li>
+    <li><a class="reservar" href="#">Reservar</a></li>
   </ul>
 </nav>
 
@@ -141,6 +141,9 @@ import { Icon } from "astro-icon/components";
 
   .menu-icon.abierto .linea:last-child {
     transform: translateY(-8px) rotate(-45deg) scale(1.2);
+  }
+
+  @media (min-width: 768px) {
   }
 </style>
 
