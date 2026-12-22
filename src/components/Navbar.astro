@@ -9,12 +9,12 @@ import { Icon } from "astro-icon/components";
         ><Icon class="logo-icon" name="arcticons:mymountsinai" />SOLSTICE</label
       >
     </div>
-    <button class="menu-icon">
+    <button class="menu-icon" type="button" aria-label="Menú" aria-controls="menu-principal" aria-expanded="false">
       <span class="linea"></span><span class="linea"></span><span class="linea"
       ></span>
     </button>
   </div>
-  <ul class="menu">
+  <ul class="menu" id="menu-principal">
     <li><a href="#">Inicio</a></li>
     <li><a href="#">Explora</a></li>
     <li><a href="#">Nosotros</a></li>
@@ -51,18 +51,8 @@ import { Icon } from "astro-icon/components";
   nav {
     position: sticky;
     top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
     z-index: 10;
     background-color: black;
-  }
-  nav::before {
-    content: "";
-    position: absolute;
-    width: 100%;
-    min-height: 100%;
-    z-index: -1;
   }
 
   .menu {
@@ -71,13 +61,18 @@ import { Icon } from "astro-icon/components";
     align-items: center;
     position: absolute;
     left: 0;
+    top: 100%;
     width: 100%;
+    box-sizing: border-box;
+    max-height: calc(100dvh - 3.5rem);
+    overflow-y: auto;
     z-index: 10;
     list-style: none;
     color: white;
-    font-size: 1.7rem;
-    row-gap: 15px;
-    padding: 20px 0;
+    font-size: 1.25rem;
+    row-gap: 0.25rem;
+    padding: 0.75rem var(--page-gutter);
+    background-color: rgb(0 0 0 / 85%);
     backdrop-filter: blur(15px);
     opacity: 0;
     visibility: hidden;
@@ -93,33 +88,39 @@ import { Icon } from "astro-icon/components";
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+    pointer-events: auto;
   }
 
   .header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
-    padding: 0;
-    margin: 0;
+    min-height: 3.5rem;
+    padding-inline: var(--page-gutter);
+  }
+  .header .logo {
+    grid-column: 2;
   }
   .menu li a {
     text-decoration: none;
     font-weight: bold;
     color: white;
-    height: 100%;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
   }
 
   .menu-icon {
     display: flex;
     flex-direction: column;
     row-gap: 5px;
-    height: 30px;
-    width: 30px;
+    height: 44px;
+    width: 44px;
     justify-content: center;
     align-items: center;
     background-color: transparent;
     border: none;
     cursor: pointer;
-    transform: translateX(-14);
   }
 
   .linea {
@@ -143,14 +144,61 @@ import { Icon } from "astro-icon/components";
     transform: translateY(-8px) rotate(-45deg) scale(1.2);
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-inline: max(var(--page-gutter), calc((100% - var(--page-width)) / 2));
+    }
+
+    .header {
+      display: flex;
+      padding: 0;
+    }
+
+    .menu-icon {
+      display: none;
+    }
+
+    .menu {
+      position: static;
+      flex-direction: row;
+      width: auto;
+      max-height: none;
+      overflow: visible;
+      gap: clamp(0.75rem, 2vw, 1.75rem);
+      padding: 0;
+      font-size: 1rem;
+      background: transparent;
+      backdrop-filter: none;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      pointer-events: auto;
+      transition: none;
+    }
   }
 </style>
 
 <script>
-  const btnMenu = document.querySelector(".menu-icon");
+  const btnMenu = document.querySelector<HTMLButtonElement>(".menu-icon");
+  const menu = document.querySelector("#menu-principal");
+  const escritorio = window.matchMedia("(min-width: 48rem)");
 
   btnMenu?.addEventListener("click", () => {
-    btnMenu.classList.toggle("abierto");
+    const abierto = btnMenu.classList.toggle("abierto");
+    btnMenu.setAttribute("aria-expanded", String(abierto));
   });
+
+  menu?.querySelectorAll("a").forEach((enlace) => {
+    enlace.addEventListener("click", cerrarMenu);
+  });
+  escritorio.addEventListener("change", cerrarMenu);
+
+  function cerrarMenu() {
+    btnMenu?.classList.remove("abierto");
+    btnMenu?.setAttribute("aria-expanded", "false");
+  }
 </script>

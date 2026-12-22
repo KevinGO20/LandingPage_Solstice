@@ -38,11 +38,11 @@ import { Icon } from "astro-icon/components";
     margin: 0px;
   }
 
-  @import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Syne+Tactile&display=swap");
   .banner-container {
-    width: 100%;
-    min-height: 350px;
-    height: 45vh;
+    display: grid;
+    align-items: center;
+    min-height: clamp(22rem, 55svh, 36rem);
+    padding: clamp(1.5rem, 5vw, 4rem) max(var(--page-gutter), calc((100% - var(--page-width)) / 2));
     position: relative;
   }
   .banner-container::after {
@@ -59,31 +59,36 @@ import { Icon } from "astro-icon/components";
     width: 100%;
     height: 100%;
     object-fit: cover;
-    position: relative;
+    position: absolute;
+    inset: 0;
   }
   .banner-text {
-    width: 100%;
-    height: 100%;
     color: white;
-    position: absolute;
     text-align: center;
     z-index: 5;
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
     align-items: center;
+    gap: 1rem;
   }
   .banner-text p {
-    margin: 0px 20px;
+    max-width: 44ch;
   }
   .text-1 {
     font-size: 1.1rem;
   }
   .text-2 {
-    font-size: 1.8rem;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
   }
   .resaltado {
     color: #d9b57f;
+  }
+  .botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem 1rem;
   }
   .btn-1 {
     padding: 10px 25px;
@@ -95,11 +100,11 @@ import { Icon } from "astro-icon/components";
     display: flex;
     align-items: center;
     gap: 5px;
-    margin-bottom: 20px;
+    min-height: 44px;
   }
  
   .btn-1 .iconify {
-    transform: translateY(1);
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
   }
@@ -108,6 +113,9 @@ import { Icon } from "astro-icon/components";
   }
 
   .btn-2 {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     text-decoration: none;
     color: white;
     border-bottom: solid 1px;
@@ -115,30 +123,19 @@ import { Icon } from "astro-icon/components";
     padding-left: 10px;
     padding-right: 10px;
     border-color: #d9b57f;
-    transition: border-color 0.3 ease;
+    transition: border-color 0.3s ease;
   }
   .btn-2:hover {
     border-color: white;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .banner-text {
-      width: 50%;
       text-align: left;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-evenly;
-      align-items: normal;
-      margin: 0px;
+      align-items: flex-start;
     }
-    .text-2 {
-      margin: 0px;
-      padding: 0px;
-    }
-    .botones {
-      display: flex;
-      flex-direction: row;
-      gap: 10px;
+    .banner-container::after {
+      background: linear-gradient(90deg, #02090b 0%, rgb(2 9 11 / 68%) 38%, transparent 80%);
     }
   }
 </style>

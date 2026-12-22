@@ -1,6 +1,5 @@
 ---
 import { Icon } from "astro-icon/components";
-import { Image } from "astro:assets";
 ---
 
 <footer>
@@ -33,7 +32,7 @@ import { Image } from "astro:assets";
     gap: 24px;
     border-top: 1px rgba(255, 255, 255, 0.3) solid;
     margin-top: 10px;
-    padding: 28px 20px;
+    padding: 28px var(--page-gutter);
   }
   .opciones {
     margin: 0px;
@@ -43,10 +42,11 @@ import { Image } from "astro:assets";
     padding: 0px;
     margin: 0px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px 36px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px clamp(16px, 6vw, 36px);
     color: whitesmoke;
     font-weight: bold;
+    text-align: center;
   }
   .opciones ul li {
     cursor: pointer;
@@ -78,5 +78,19 @@ import { Image } from "astro:assets";
   .logo-icon {
     width: 42px;
     height: 42px;
+  }
+
+  @media (min-width: 40rem) {
+    .opciones ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    footer {
+      flex-direction: row;
+      justify-content: space-between;
+      padding-inline: max(var(--page-gutter), calc((100% - var(--page-width)) / 2));
+    }
   }
 </style>

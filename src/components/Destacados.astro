@@ -34,73 +34,73 @@ const destacados = [
   <article>
     <div class="img-pass">
       {
-        destacados.map((destacado) => (
-          <Image
-            src={destacado.imagen}
-            alt={destacado.title}
-            id={destacado.title}
+        destacados.map((destacado, indice) => (
+          <button
+            type="button"
+            class="miniatura"
+            aria-label={destacado.title}
+            aria-pressed={indice === 0}
             data-title={destacado.title}
             data-slogan={destacado.slogan}
             data-descripcion={destacado.descripcion}
-            class="img-destacado"
-          />
+          >
+            <Image src={destacado.imagen} alt="" />
+          </button>
         ))
       }
     </div>
-    <div>
-      {
-        (
-          <div class="img-select">
-            <Image
-              src={destacados[0].imagen}
-              alt={destacados[0].title}
-              class="as"
-            />
-            <h3 class="titulo">{destacados[0].title}</h3>
-            <p class="slogan">{destacados[0].slogan}</p>
-            <p class="descripcion">{destacados[0].descripcion}</p>
-            <a class="mas" href="#">
-              Explora mas <Icon name="ant-design:arrow-right-outlined" />
-            </a>
-          </div>
-        )
-      }
+    <div class="img-select">
+      <Image
+        src={destacados[0].imagen}
+        alt={destacados[0].title}
+        class="imagen-principal"
+      />
+      <div class="detalle">
+        <h3 class="titulo">{destacados[0].title}</h3>
+        <p class="slogan">{destacados[0].slogan}</p>
+        <p class="descripcion">{destacados[0].descripcion}</p>
+        <a class="mas" href="#">
+          Explora mas <Icon name="ant-design:arrow-right-outlined" />
+        </a>
+      </div>
     </div>
   </article>
 </section>
 
 <script>
-  let imagenBase = document.querySelectorAll(".img-destacado");
-  let titulo = document.querySelector(".titulo");
-  let slogan = document.querySelector(".slogan");
-  let descripcion = document.querySelector(".descripcion");
-  let imagen = document.querySelector(".as");
+  const miniaturas = document.querySelectorAll<HTMLButtonElement>(".miniatura");
+  const titulo = document.querySelector(".img-select .titulo");
+  const slogan = document.querySelector(".img-select .slogan");
+  const descripcion = document.querySelector(".img-select .descripcion");
+  const imagen = document.querySelector<HTMLImageElement>(".imagen-principal");
+  const detalle = document.querySelector(".img-select .detalle");
+  let cambioPendiente: number | undefined;
 
-  imagenBase.forEach((miniatura) => {
-    miniatura.addEventListener("click", (evento) => {
-      const nuevoSrc = evento.currentTarget.src;
-      const nuevoTitle = evento.currentTarget.dataset.title;
-      const nuevoSlogan = evento.currentTarget.dataset.slogan;
-      const nuevaDesc = evento.currentTarget.dataset.descripcion;
+  if (titulo && slogan && descripcion && imagen && detalle) {
+    miniaturas.forEach((miniatura) => {
+      miniatura.addEventListener("click", () => {
+        const miniaturaImagen = miniatura.querySelector("img");
+        if (!miniaturaImagen) return;
 
-      imagen.classList.add("fade-out");
-      titulo.classList.add("fade-out");
-      slogan.classList.add("fade-out");
-      descripcion.classList.add("fade-out");
+        miniaturas.forEach((boton) => {
+          boton.setAttribute("aria-pressed", String(boton === miniatura));
+        });
+        imagen.classList.add("fade-out");
+        detalle.classList.add("fade-out");
 
-      setTimeout(() => {
-        imagen.src = nuevoSrc;
-        titulo.textContent = nuevoTitle;
-        slogan.textContent = nuevoSlogan;
-        descripcion.textContent = nuevaDesc;
-
-        imagen.classList.remove("fade-out");
-        titulo.classList.remove("fade-out");
-        slogan.classList.remove("fade-out");
-        descripcion.classList.remove("fade-out");
-      }, 300);
+        window.clearTimeout(cambioPendiente);
+        cambioPendiente = window.setTimeout(() => {
+          imagen.src = miniaturaImagen.src;
+          imagen.alt = miniatura.dataset.title ?? "";
+          titulo.textContent = imagen.alt;
+          slogan.textContent = miniatura.dataset.slogan ?? "";
+          descripcion.textContent = miniatura.dataset.descripcion ?? "";
+          imagen.classList.remove("fade-out");
+          detalle.classList.remove("fade-out");
+        }, 300);
+      });
     });
-  });
+  }
 </script>
 
 <style>
@@ -110,66 +110,81 @@ const destacados = [
     padding: 0px;
     box-sizing: border-box;
   }
-  .img-pass {
+  section {
     width: 100%;
-    display: flex;
-    justify-content: center;
+    max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: 0 var(--page-gutter) clamp(1.75rem, 4vw, 3rem);
   }
-  .fade-out {
-    opacity: 0;
+  .img-pass {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.5rem, 2vw, 1rem);
+    max-width: 38rem;
+    margin: 0 auto 1rem;
   }
-  .img-destacado {
-    margin: 0px 5px;
-    display: block;
-    width: 29.5vw;
-    height: 12vh;
+  .miniatura {
+    display: grid;
+    min-width: 0;
+    min-height: 44px;
+    aspect-ratio: 3 / 2;
+    border: 2px solid transparent;
     border-radius: 15px;
+    background: transparent;
+    overflow: hidden;
     cursor: pointer;
+  }
+  .miniatura[aria-pressed="true"] {
+    border-color: #d9b57f;
+  }
+  .miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   h2 {
     color: #d9b57f;
-    font-size: 1.2rem;
+    font-size: clamp(1.2rem, 3vw, 1.75rem);
     text-align: center;
     margin-bottom: 20px;
   }
   
-  .slogan,
-  .titulo,
-  .descripcion {
+  .detalle {
     transition: opacity 0.3s ease-in-out;
+    text-align: center;
   }
 
   .titulo {
-    font-size: 2.2rem;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
     margin: 10px 0px;
-    text-align: center;
   }
   .slogan {
     color: gray;
     margin: 10px 0px;
-    text-align: center;
     font-size: 1.2rem;
   }
 
   .descripcion {
     margin: 0px;
-    text-align: justify;
-    font-size: 1.4rem;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    line-height: 1.45;
+    max-width: 55ch;
+    margin-inline: auto;
   }
   .img-select {
-    width: 94vw;
-    height: auto;
-    margin: 15px auto;
-    border-radius: 15px;
     color: white;
-
   }
-  .img-select .as {
+  .imagen-principal {
+    display: block;
     object-fit: cover;
     width: 100%;
-    height: 30vh;
+    height: auto;
+    aspect-ratio: 16 / 9;
     border-radius: 15px;
     transition: opacity 0.3s ease-in-out;
+  }
+  .fade-out {
+    opacity: 0;
   }
   .mas {
     padding: 10px 15px;
@@ -190,5 +205,20 @@ const destacados = [
   .mas:hover{
     border-color: white;
     color: white;
+  }
+  @media (min-width: 48rem) {
+    .img-select {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: center;
+      gap: clamp(1rem, 4vw, 3rem);
+    }
+    .detalle {
+      text-align: left;
+    }
+    .descripcion,
+    .mas {
+      margin-inline: 0;
+    }
   }
 </style>

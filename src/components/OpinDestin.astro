@@ -43,23 +43,25 @@ const travelReviews = [
 
 <section>
   <div class="opiniones">
-    <button class="anterior"
-      ><Icon class="icono" name="ant-design:arrow-left-outlined" /></button
-    >
-    <div class="carrousel">
-      {
-        travelReviews.map((review) => (
-          <OpinionComponent
-            message={review.message}
-            name={review.name}
-            year={review.year}
-          />
-        ))
-      }
+    <div class="controles-carrusel">
+      <button class="anterior" type="button" aria-label="Opinión anterior" aria-controls="opiniones-carrusel" disabled>
+        <Icon class="icono" name="ant-design:arrow-left-outlined" />
+      </button>
+      <div class="carrousel" id="opiniones-carrusel" role="region" aria-label="Opiniones de viajeros" tabindex="0">
+        {
+          travelReviews.map((review) => (
+            <OpinionComponent
+              message={review.message}
+              name={review.name}
+              year={review.year}
+            />
+          ))
+        }
+      </div>
+      <button class="siguiente" type="button" aria-label="Opinión siguiente" aria-controls="opiniones-carrusel">
+        <Icon class="icono" name="ant-design:arrow-right-outlined" />
+      </button>
     </div>
-    <button class="siguiente"
-      ><Icon class="icono" name="ant-design:arrow-right-outlined" /></button
-    >
   </div>
   <div class="ver-todo">
     <h3>Tu próxima aventura empieza aquí</h3>
@@ -79,7 +81,7 @@ const travelReviews = [
   }
   .opiniones {
     position: relative;
-    padding: 20px 15px 10px;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(0.25rem, 2vw, var(--page-gutter));
     z-index: 1;
     border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   }
@@ -92,6 +94,7 @@ const travelReviews = [
     right: 0;
     background-repeat: no-repeat;
     background-size: cover;
+    background-position: center;
     position: absolute;
     z-index: -2;
   }
@@ -107,20 +110,27 @@ const travelReviews = [
     z-index: -1;
   }
 
+  .controles-carrusel {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: clamp(0.25rem, 1vw, 0.75rem);
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
   .opiniones button {
-    position: absolute;
+    display: grid;
+    place-items: center;
     background-color: transparent;
     color: white;
-    border-color: transparent;
-    height: 54px;
+    border: 0;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
   }
-  .anterior {
-    left: 0;
-    top: 50%;
-  }
-  .siguiente {
-    right: 0;
-    top: 50%;
+  .opiniones button:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
   section {
     width: 100%;
@@ -128,10 +138,24 @@ const travelReviews = [
     color: white;
   }
   .carrousel {
-    display: flex;
-    overflow-x: hidden;
-    gap: 20px;
+    --separacion: clamp(1rem, 3vw, 1.5rem);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: var(--separacion);
+    overflow-x: auto;
+    scrollbar-width: none;
     scroll-snap-type: x mandatory;
+  }
+  @media (min-width: 40rem) {
+    .carrousel {
+      grid-auto-columns: calc((100% - var(--separacion)) / 2);
+    }
+  }
+  @media (min-width: 64rem) {
+    .carrousel {
+      grid-auto-columns: calc((100% - 2 * var(--separacion)) / 3);
+    }
   }
   .icono {
     width: 20px;
@@ -139,7 +163,7 @@ const travelReviews = [
   }
   .ver-todo {
     text-align: center;
-    padding: 10px 0px;
+    padding: clamp(1.75rem, 5vw, 4rem) var(--page-gutter);
     position: relative;
     z-index: 1;
     border-top: 1px solid rgba(255, 255, 255, 0.3);
@@ -171,7 +195,7 @@ const travelReviews = [
   }
 
   .ver-todo h3 {
-    font-size: 1.4rem;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
     margin-bottom: 15px;
   }
   .ver-todo p {
@@ -181,8 +205,11 @@ const travelReviews = [
   .ver-todo a {
     text-decoration: none;
     display: flex;
-    width: 200px;
-    height: 40px;
+    width: fit-content;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
     justify-content: center;
     align-items: center;
     margin: 0px auto;
@@ -197,49 +224,40 @@ const travelReviews = [
     background-color: #c79d5f;
   }
   .iconify {
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
   }
 </style>
 
 <script>
-  let siguiente = document.querySelector(".siguiente");
-  let anterior = document.querySelector(".anterior");
-  let carrousel = document.querySelector(".carrousel");
-  let card = document.querySelector(".card");
-  let anchoCard = card?.clientWidth;
+  const carrousel = document.querySelector<HTMLElement>("#opiniones-carrusel");
+  const anterior = document.querySelector<HTMLButtonElement>(".anterior");
+  const siguiente = document.querySelector<HTMLButtonElement>(".siguiente");
 
-  const actualizarFlechas = () => {
-    if (carrousel.scrollLeft <= 0) {
-      anterior.style.display = "none";
-    } else {
-      anterior.style.display = "block";
-    }
-    if (
-      carrousel.scrollLeft + carrousel.clientWidth >=
-      carrousel.scrollWidth - 1
-    ) {
-      siguiente.style.display = "none";
-    } else {
-      siguiente.style.display = "block";
-    }
-  };
+  if (carrousel && anterior && siguiente) {
+    const actualizarFlechas = () => {
+      anterior.disabled = carrousel.scrollLeft <= 1;
+      siguiente.disabled = carrousel.scrollLeft + carrousel.clientWidth >= carrousel.scrollWidth - 1;
+    };
 
-  carrousel.addEventListener("scroll", actualizarFlechas);
+    const desplazar = (direccion: number) => {
+      const primera = carrousel.firstElementChild;
+      const segunda = primera?.nextElementSibling;
+      if (!primera || !segunda) return;
 
-  actualizarFlechas();
+      const distancia = segunda.getBoundingClientRect().left - primera.getBoundingClientRect().left;
+      const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      carrousel.scrollBy({
+        left: direccion * distancia,
+        behavior: reducirMovimiento ? "instant" : "smooth",
+      });
+    };
 
-  siguiente.addEventListener("click", () => {
-    carrousel.scrollBy({
-      left: anchoCard,
-      behavior: "smooth",
-    });
-  });
-
-  anterior?.addEventListener("click", () => {
-    carrousel.scrollBy({
-      left: -anchoCard,
-      behavior: "smooth",
-    });
-  });
+    anterior.addEventListener("click", () => desplazar(-1));
+    siguiente.addEventListener("click", () => desplazar(1));
+    carrousel.addEventListener("scroll", actualizarFlechas, { passive: true });
+    new ResizeObserver(actualizarFlechas).observe(carrousel);
+    actualizarFlechas();
+  }
 </script>
